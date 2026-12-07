@@ -1,7 +1,7 @@
 import unittest
 
-from split_nodes import split_nodes_delimiter
-from textnode import TextNode, TextType, text_node_to_html_node
+from split_nodes import split_nodes_delimiter, split_nodes_image, split_nodes_link
+from textnode import TextNode, TextType
 
 
 class TestSplitNodesDelimiter(unittest.TestCase):
@@ -30,6 +30,42 @@ class TestSplitNodesDelimiter(unittest.TestCase):
             TextNode("_italic block_", TextType.ITALIC),
         ]
         self.assertEqual(new_nodes, result_nodes)
+
+    def test_split_images(self):
+        node = TextNode(
+            "This is text with an ![first image](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual(
+            [
+                TextNode("This is text with an ", TextType.TEXT),
+                TextNode(
+                    "first image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"
+                ),
+                TextNode(" and another ", TextType.TEXT),
+                TextNode(
+                    "second image", TextType.IMAGE, "https://i.imgur.com/3elNhQu.png"
+                ),
+            ],
+            new_nodes,
+        )
+
+    def test_split_links(self):
+        node = TextNode(
+            "This is text with an [first link](https://boot.dev/first_link) and another [second link](https://boot.dev/second_link)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual(
+            [
+                TextNode("This is text with an ", TextType.TEXT),
+                TextNode("first link", TextType.LINK, "https://boot.dev/first_link"),
+                TextNode(" and another ", TextType.TEXT),
+                TextNode("second link", TextType.LINK, "https://boot.dev/second_link"),
+            ],
+            new_nodes,
+        )
 
 
 if __name__ == "__main__":

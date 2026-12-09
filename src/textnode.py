@@ -1,4 +1,5 @@
 from enum import Enum
+from typing import override
 
 from leafnode import LeafNode
 
@@ -18,11 +19,13 @@ class TextNode:
         self.text_type: TextType = text_type
         self.url: str | None = url
 
+    @override
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, TextNode):
             return NotImplemented
         return self.__dict__ == other.__dict__
 
+    @override
     def __repr__(self) -> str:
         return f"TextNode({self.text}, {self.text_type.value}, {self.url})"
 

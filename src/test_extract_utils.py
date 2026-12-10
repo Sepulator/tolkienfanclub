@@ -3,6 +3,7 @@ import unittest
 from extract_utils import (
     extract_markdown_images,
     extract_markdown_links,
+    extract_title,
     markdown_to_blocks,
 )
 
@@ -38,6 +39,23 @@ This is the same paragraph on a new line
                 "This is another paragraph with _italic_ text and `code` here\nThis is the same paragraph on a new line",
                 "- This is a list\n- with items",
             ],
+        )
+
+    def test_extract_title(self):
+        md = """# This is title
+
+## This is not main title
+
+This is another paragraph with _italic_ text and `code` here
+This is the same paragraph on a new line
+
+- This is a list
+- with items
+"""
+        title = extract_title(md)
+        self.assertEqual(
+            title,
+            "This is title",
         )
 
 

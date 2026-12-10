@@ -15,7 +15,7 @@ class LeafNode(HTMLNode):
     @override
     def to_html(self) -> str:
         if not self.value:
-            raise ValueError
+            raise ValueError(f"value not found for tag {self.tag}, props {self.props}")
 
         if not self.tag:
             return self.value

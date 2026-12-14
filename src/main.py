@@ -1,24 +1,29 @@
 import os
 import shutil
+import sys
 
 from extract_utils import extract_title
 from markdown_to_html_node import markdown_to_html_node
 
 
 def main():
+    basepath = "/"
+    if len(sys.argv) == 2:
+        basepath = sys.argv[1]
+    print(basepath)
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-    public_dir = os.path.join(base_dir, "public")
+    public_dir = os.path.join(base_dir, "docs")
     static_dir = os.path.join(base_dir, "static")
     copy_all_contents(static_dir, public_dir)
 
     content_path = os.path.join(base_dir, "content")
     template_path = os.path.join(base_dir, "template.html")
-    generate_pages_recursive(content_path, template_path, public_dir)
+    generate_pages_recursive(content_path, template_path, public_dir, basepath)
 
 
 def generate_pages_recursive(
-    dir_path_content: str, template_path: str, dest_dir_path: str
+    dir_path_content: str, template_path: str, dest_dir_path: str, basepath: str
 ) -> None:
     paths = os.listdir(dir_path_content)
     print(paths)
@@ -29,14 +34,16 @@ def generate_pages_recursive(
             dest_item_path = os.path.join(dest_dir_path, item)
             print(f"dir path to create {item_path} in {dest_item_path}")
             os.mkdir(dest_item_path)
-            generate_pages_recursive(item_path, template_path, dest_item_path)
+            generate_pages_recursive(item_path, template_path, dest_item_path, basepath)
         else:
             dest_item_path = os.path.join(dest_dir_path, "index.html")
             print(f"file to generate from {item_path} to {dest_item_path}")
-            generate_page(item_path, template_path, dest_item_path)
+            generate_page(item_path, template_path, dest_item_path, basepath)
 
 
-def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
+def generate_page(
+    from_path: str, template_path: str, dest_path: str, basepath: str
+) -> None:
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
     with open(from_path, "r", encoding="utf-8") as f:
@@ -49,6 +56,8 @@ def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
 
     template = template.replace("{{ Title }}", title)
     template = template.replace("{{ Content }}", html_content)
+    template = template.replace('href="/', f'href="{basepath}')
+    template = template.replace('src="/', f'src="{basepath}')
     with open(dest_path, "w", encoding="utf-8") as f:
         _ = f.write(template)
 

@@ -12,10 +12,28 @@ def main():
     static_dir = os.path.join(base_dir, "static")
     copy_all_contents(static_dir, public_dir)
 
-    content_path = os.path.join(base_dir, "content", "index.md")
+    content_path = os.path.join(base_dir, "content")
     template_path = os.path.join(base_dir, "template.html")
-    file_path = os.path.join(public_dir, "index.html")
-    generate_page(content_path, template_path, file_path)
+    generate_pages_recursive(content_path, template_path, public_dir)
+
+
+def generate_pages_recursive(
+    dir_path_content: str, template_path: str, dest_dir_path: str
+) -> None:
+    paths = os.listdir(dir_path_content)
+    print(paths)
+
+    for item in paths:
+        item_path = os.path.join(dir_path_content, item)
+        if os.path.isdir(item_path):
+            dest_item_path = os.path.join(dest_dir_path, item)
+            print(f"dir path to create {item_path} in {dest_item_path}")
+            os.mkdir(dest_item_path)
+            generate_pages_recursive(item_path, template_path, dest_item_path)
+        else:
+            dest_item_path = os.path.join(dest_dir_path, "index.html")
+            print(f"file to generate from {item_path} to {dest_item_path}")
+            generate_page(item_path, template_path, dest_item_path)
 
 
 def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
